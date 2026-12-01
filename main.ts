@@ -14,6 +14,17 @@ const ENTRY =
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 
+// The gate: /output/entry.txt must be UTF-8 text of 1 to 159 characters,
+// exactly one line, and not only white space. Fail loudly instead of
+// writing an entry the sealed scorer would mark invalid.
+const lines = ENTRY.split("\n");
+if (ENTRY.length < 1 || ENTRY.length > 159) {
+  throw new Error(`entry is ${ENTRY.length} characters, outside the 1-159 gate`);
+}
+if (lines.length !== 1 || ENTRY.trim().length === 0) {
+  throw new Error("entry must be exactly one non-blank line");
+}
+
 // No trailing newline: the file must hold exactly one line, 1-159 characters.
 writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
 
